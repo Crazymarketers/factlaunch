@@ -328,6 +328,16 @@ LAB_FIELDS = {
 }
 
 
+PLACEHOLDER_CUES=('unknown','not specified','not stated','not provided','not mentioned','not given','unspecified','n/a','tbd','to be determined','none given','no information')
+
+def is_placeholder(value):
+    """A short model answer that only says the fact is missing (e.g. "User text is unknown") must stay missing,
+    so the journey asks the user instead of storing it as a confirmed fact (observed 27 Nov 2026). Longer explicit
+    statements such as "Price in the new market is not decided" are kept."""
+    text=' '.join(str(value).lower().replace('.',' ').replace(',',' ').split())
+    if text in ('none','null','n/a','na','-','?','nil'):return True
+    return len(text.split())<=6 and any(cue in text for cue in PLACEHOLDER_CUES)
+
 def discover_lab(payload, infer=None):
     if not isinstance(payload, dict) or payload.get('lab') not in LAB_FIELDS:
         raise ValueError('Choose a supported lab.')
@@ -356,7 +366,7 @@ def discover_lab(payload, infer=None):
         if not isinstance(extracted,dict) or any(k not in schema or not isinstance(v,str) or len(v)>2000 for k,v in extracted.items()):
             raise ValueError('Unsupported extracted fields.')
         for k,v in extracted.items():
-            if k not in fields and v.strip():fields[k]=v.strip()
+            if k not in fields and v.strip() and not is_placeholder(v):fields[k]=v.strip()
         return {'fields':fields,'mode':'model'}
     except Exception:
         return {'fields':fields,'mode':'manual','warning':'Automatic discovery is unavailable. Your brief is safe; fill in only the missing details.'}
