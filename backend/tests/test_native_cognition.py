@@ -99,3 +99,28 @@ class ExplanationSeparators(unittest.TestCase):
         out = nc._parse_explanation('Barrier: Pricing not determined; Condition: Verify pricing via a small pilot')
         self.assertEqual(out['barrier'], 'Pricing not determined')
         self.assertEqual(out['condition'], 'Verify pricing via a small pilot')
+
+
+class AdLabTaggedReplies(unittest.TestCase):
+    def fn(self):
+        src = (ROOT / 'run_ad_lab.py').read_text()
+        ns = {}
+        start = src.index("ACTION_TAGS="); end = src.index('def _talk(')
+        exec(src[start:end], ns)
+        return ns['tagged_actions']
+
+    def test_think_talk_tags_become_actions(self):
+        # Shape observed on real run cdc7fa6e… (27 Nov 2026)
+        out = self.fn()("<THINK>\nI see the ad offering remote VA jobs.\n</THINK>\n<TALK>\nIt seems promising, but I am not sure I trust it.\n</TALK>")
+        self.assertEqual([a['type'] for a in out['actions']], ['THINK', 'TALK', 'DONE'])
+        self.assertEqual(out['actions'][1]['content'], 'It seems promising, but I am not sure I trust it.')
+
+    def test_unclosed_final_tag_kept(self):
+        out = self.fn()("<THINK>curious</THINK><TALK>Looks useful but vague")
+        self.assertEqual(out['actions'][1]['content'], 'Looks useful but vague')
+
+    def test_no_tags_returns_empty(self):
+        self.assertEqual(self.fn()("just prose"), {})
+
+    def test_unit_retry_covers_any_exception(self):
+        self.assertIn('except Exception:  # any single-unit failure', (ROOT / 'run_ad_lab.py').read_text())

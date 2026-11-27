@@ -80,8 +80,24 @@ def install_json_shim():
             except json.JSONDecodeError:break
             if isinstance(obj,dict):
                 for k,v in obj.items():merged.setdefault(k,v)
-        return merged or result
+        return merged or tagged_actions(text) or result
     tl.extract_json=tolerant;tu.extract_json=tolerant
+
+ACTION_TAGS=('THINK','TALK','DONE')
+
+def tagged_actions(text):
+    """The local model sometimes replies '<THINK>…</THINK><TALK>…</TALK>' instead of TinyTroupe's JSON action schema
+    (observed on a real Ad Lab run, 27 Nov 2026). Transcribe those tags into TinyTroupe's structure, keeping the agent's
+    words verbatim. Returns {} when no action tags are present."""
+    import re
+    actions=[]
+    for tag,body in re.findall(r'<(THINK|TALK|DONE)>(.*?)(?:</\1>|(?=<(?:THINK|TALK|DONE)>)|$)',text or '',re.S|re.I):
+        body=body.strip()
+        if tag.upper()=='DONE' or body:
+            actions.append({'type':tag.upper(),'content':body,'target':''})
+    if not any(a['type'] in ('TALK','THINK') for a in actions):return {}
+    if actions[-1]['type']!='DONE':actions.append({'type':'DONE','content':'','target':''})
+    return {'actions':actions}
 
 def _talk(person,prompt):
     person.listen_and_act(prompt,communication_display=False)
@@ -153,7 +169,7 @@ def main():
             row=None
             for attempt in range(2):
                 try:row=native_evaluation(TinyPerson,profile,config,creative);break
-                except ValueError:
+                except Exception:  # any single-unit failure (e.g. TinyTroupe KeyError on an unreadable reply) gets one retry
                     if attempt:raise ValueError(f'A TinyTroupe participant did not give a complete evaluation of {creative["name"]}. No ranking was produced.')
             evaluations.append({**row,'profile_id':profile['profile_id'],'name':profile['name'],'role':profile['role'],'decision_criteria':profile.get('decision_criteria')})
             done+=1
