@@ -466,7 +466,7 @@ class OasisProfileGenerator:
             )
 
         # Try multiple times until successful or max retry attempts reached
-        max_attempts = 3
+        max_attempts = 2
         last_error = None
 
         for attempt in range(max_attempts):
@@ -478,8 +478,9 @@ class OasisProfileGenerator:
                         {"role": "user", "content": prompt}
                     ],
                     response_format={"type": "json_object"},
-                    temperature=0.7 - (attempt * 0.1)  # Lower temperature with each retry
-                    # Don't set max_tokens, let LLM generate freely
+                    temperature=0.3 - (attempt * 0.1),
+                    max_tokens=800,
+                    timeout=60
                 )
 
                 content = response.choices[0].message.content

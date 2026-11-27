@@ -48,9 +48,14 @@
 
       <!-- Right Panel: Step Components -->
       <div class="panel-wrapper right" :style="rightPanelStyle">
+        <section v-if="error" class="process-error" role="alert">
+          <h2>This step could not finish.</h2><p>{{error}}</p>
+          <button v-if="currentProjectId==='new'" @click="router.push('/classic')">Review files and requirement →</button>
+          <button v-else @click="reloadProjectStatus">Reload project status</button>
+        </section>
         <!-- Step 1: Graph Build -->
         <Step1GraphBuild 
-          v-if="currentStep === 1"
+          v-if="currentStep === 1 && !error"
           :currentPhase="currentPhase"
           :projectData="projectData"
           :ontologyProgress="ontologyProgress"
@@ -226,6 +231,7 @@ const handleNewProject = async () => {
   }
 }
 
+const reloadProjectStatus=()=>{error.value='';loadProject()}
 const loadProject = async () => {
   try {
     loading.value = true
@@ -405,6 +411,9 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.process-error{margin:24px;padding:24px;border:1px solid #ff4500;border-radius:10px;background:#fff;overflow-wrap:anywhere}
+.process-error h2{font-size:20px;margin:0 0 14px}.process-error p{font-size:14px;line-height:1.6;margin:0 0 20px}.process-error button{min-height:44px;padding:10px 16px;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-weight:600}
+
 .main-view {
   height: 100vh;
   display: flex;

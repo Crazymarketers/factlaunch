@@ -1,0 +1,199 @@
+[
+  {
+    "viewport": 1440,
+    "name": "home",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "choose",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-description",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-interview",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Build my brief/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-upload",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-research",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-participants",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Recommend stakeholders/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 1440,
+    "name": "idea-approval",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-description",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-interview",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Build my brief/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-upload",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-research",
+    "status": "FAIL",
+    "error": "locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]')\u001b[22m\n"
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-participants",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Recommend stakeholders/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 1440,
+    "name": "ads-approval",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "name": "workspace",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "home",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "choose",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "idea-description",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "idea-interview",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Build my brief/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 390,
+    "name": "idea-upload",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "idea-research",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "idea-participants",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Recommend stakeholders/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 390,
+    "name": "idea-approval",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "ads-description",
+    "status": "CAPTURED",
+    "broken": [],
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "name": "ads-interview",
+    "status": "FAIL",
+    "error": "locator.click: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Build my brief/ })\u001b[22m\n"
+  },
+  {
+    "viewport": 390,
+    "name": "ads-upload",
+    "status": "FAIL",
+    "error": "locator.click: Target page, context or browser has been closed"
+  },
+  {
+    "viewport": 390,
+    "name": "ads-research",
+    "status": "FAIL",
+    "error": "locator.setInputFiles: Target page, context or browser has been closed"
+  },
+  {
+    "viewport": 390,
+    "name": "ads-participants",
+    "status": "FAIL",
+    "error": "locator.click: Target page, context or browser has been closed"
+  },
+  {
+    "viewport": 390,
+    "name": "ads-approval",
+    "status": "FAIL",
+    "error": "locator.click: Target page, context or browser has been closed"
+  },
+  {
+    "viewport": 390,
+    "name": "workspace",
+    "status": "FAIL",
+    "error": "page.goto: Target page, context or browser has been closed"
+  }
+]

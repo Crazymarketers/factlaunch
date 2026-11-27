@@ -1,0 +1,6 @@
+# Visual QA — development harness
+Extract into frontend. Run `node visual-qa/capture.mjs` while the app is running. Uses isolated browser contexts and mocked discovery/stakeholder responses; never launches simulations. Targets v0.8.2 selectors; older builds may fail. Review actual/ and capture-report.json. Captures desktop and mobile. A capture is not a conformity pass.
+
+Approved storyboard images are in references/. They are composite concepts, not same-size pixel baselines. For each page obtain an approved full-resolution reference at the exact capture dimensions, then add entries to pairs.json, e.g. [{"name":"home","actual":"actual/1440-home.png","reference":"references/home-approved.png"}]. Run `node visual-qa/compare.mjs`. The provisional threshold is 1% differing pixels, subject to approval. No auto-approval or resizing.
+
+Manual review: typography, spacing, image crop/quality/licensing, colors, accessibility, responsiveness, and copy. Storybook is installed separately; actual component stories are not included yet. Original graph, environment, live simulation, reports, workbench and history with real data require a dedicated seeded project and live integration tests; not covered by this harness. Never use mocked data as research results. No deployment changes.

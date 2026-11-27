@@ -1,0 +1,30 @@
+[
+  {
+    "engine": "mirofish",
+    "passed": true,
+    "seconds": 4.78,
+    "output": "0.2.5\n",
+    "error": ""
+  },
+  {
+    "engine": "tinytroupe",
+    "passed": true,
+    "seconds": 1.65,
+    "output": "\n!!!!\nDISCLAIMER: TinyTroupe relies on Artificial Intelligence (AI) models to generate content. \nThe AI models are not perfect and may produce inappropriate or inaccurate results. \nFor any serious or consequential use, please review the generated content before using it.\n!!!!\n\nLooking for default config on: /Users/BlessedOne/MiroFish-Design-Dev/engines/tinytroupe/.venv/lib/python3.12/site-packages/tinytroupe/utils/../config.ini\nFailed to find custom config on: /Users/BlessedOne/MiroFish-Design-Dev/engines/tinytroupe/config.ini\nWill use only default values. IF THINGS FAIL, TRY CUSTOMIZING MODEL, API TYPE, etc.\nTinyTroupe version: 0.8.1\nCurrent date and time (local): 2026-11-27 09:10:41\nCurrent date and time (UTC):   2026-11-27 15:10:41\n\n=================================\nCurrent TinyTroupe configuration \n=================================\n[OpenAI]\napi_type = openai\nazure_api_version = 2024-12-01-preview\nmodel = gpt-5-mini\nreasoning_model = o3-mini\nvision_detail = auto\nembedding_model = text-embedding-3-small\nazure_embedding_model_api_version = 2023-05-15\nmax_completion_tokens = 128000\ntimeout = 480\nmax_attempts = 5\nwaiting_time = 1\nexponential_backoff_factor = 5\nmax_concurrent_model_calls = 4\nreasoning_effort = high\ncache_api_calls = False\ncache_file_name = openai_api_cache.json\nmax_content_display_length = 4000\n\n[Simulation]\nparallel_agent_generation = True\nparallel_agent_actions = True\nrai_harmful_content_prevention = True\nrai_copyright_infringement_prevention = True\n\n[Cognition]\nenable_memory_consolidation = True\nenable_continuous_contextual_semantic_memory_retrieval = True\nmin_episode_length = 10\nmax_episode_length = 15\nepisodic_memory_fixed_prefix_length = 10\nepisodic_memory_lookback_length = 20\n\n[ActionGenerator]\nmax_attempts = 2\nenable_quality_checks = False\nenable_regeneration = True\nenable_direct_correction = False\nenable_quality_check_for_persona_adherence = True\nenable_quality_check_for_selfconsistency = False\nenable_quality_check_for_fluency = False\nenable_quality_check_for_suitability = False\nenable_quality_check_for_similarity = False\ncontinue_on_failure = True\nquality_threshold = 5\n\n[WebGrounding]\nenforce_security = True\nallowed_hosts = microsoft.com,www.microsoft.com,google.com,www.google.com,wikipedia.org,www.wikipedia.org,en.wikipedia.org,python.org,www.python.org,docs.python.org\nallow_localhost = False\nallow_private_networks = False\n\n[Logging]\nloglevel = ERROR\nloglevel_console = INFO\nloglevel_file = DEBUG\nlog_include_thread_id = True\n\n0.8.1\n",
+    "error": ""
+  },
+  {
+    "engine": "concordia",
+    "passed": true,
+    "seconds": 0.23,
+    "output": "2.4.0\n",
+    "error": ""
+  },
+  {
+    "engine": "agentsociety",
+    "passed": true,
+    "seconds": 3.08,
+    "output": "2.12.0\n",
+    "error": ""
+  }
+]

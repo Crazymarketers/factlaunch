@@ -1,0 +1,4 @@
+Version 0.8 milestone 1 — development preview, not final release.
+Includes separate business discovery fields, research connector selection, custom HTTPS references, stakeholder recommendation and manual approval. Existing 15-person limit remains. Custom URLs are not fetched; academic connectors return metadata. No live OASIS integration, red team, calibration or full research departments yet.
+QA: Python compilation, mocked business evaluation and cancellation passed. Vue production build, live APIs, browser visual review and image licensing review pending. Existing v0.7 portrait retained.
+Install only when no experiment is running. Back up backend/app and frontend/src before extraction. Rebuild Docker and test locally. Roll back by restoring backup; new files may remain if installing over original rather than pilot.

@@ -7,8 +7,17 @@ import ReportView from '../views/ReportView.vue'
 import InteractionView from '../views/InteractionView.vue'
 
 const routes = [
+  {path:'/diagnostics',component:()=>import('../views/Diagnostics.vue')},
+  {path:'/labs/:lab(idea|market|expansion)/runs/:id([0-9a-f]{32})',component:()=>import('../views/LabResults.vue')},
+  {path:'/labs/ad/runs/:id([0-9a-f]{32})',component:()=>import('../views/AdResults.vue')},
+  {path:'/labs',component:()=>import('../views/LabJourney.vue')},
+  {path:'/labs/:lab(ad|idea|market|expansion)',component:()=>import('../views/LabJourney.vue')},
+  { path: "/validation/research", name: "ValidationResearch", component: () => import("../views/Journey.vue") },
+  { path: "/validation/legacy", component: () => import("../views/Validation.vue") },
+  { path: "/", alias: "/validation", name: "ValidationIntro", component: () => import("../views/Journey.vue") },
+  { path: "/validation/workspace", name: "ValidationWorkspace", component: () => import("../views/Journey.vue") },
   {
-    path: '/',
+    path: '/classic',
     name: 'Home',
     component: Home
   },

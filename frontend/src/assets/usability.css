@@ -1,0 +1,82 @@
+/* Small-screen repair for the existing classic engine. Keep its controls and modes. */
+.main-view .app-header { gap:16px; }
+.main-view .panel-wrapper { min-width:0; }
+.main-view img { object-fit:contain; }
+@media(max-width:900px) {
+ .main-view { height:auto!important; min-height:100svh; overflow:visible!important; }
+ .main-view .app-header { height:auto!important; min-height:64px; padding:16px 20px!important; flex-wrap:wrap; align-items:center; }
+ .main-view .header-left,.main-view .header-right { min-width:0; }
+ .main-view .header-center { position:static!important; transform:none!important; order:3; width:100%; display:flex; justify-content:center; }
+ .main-view .header-right { margin-left:auto; gap:8px; flex-wrap:wrap; }
+ .main-view .brand { font-size:15px!important; white-space:nowrap; }
+ .main-view .workflow-step { display:flex; gap:6px; align-items:center; }
+ .main-view .step-divider { display:none; }
+ .main-view .content-area { flex-direction:column!important; height:auto!important; overflow:visible!important; }
+ .main-view .panel-wrapper { flex:none!important; width:100%!important; overflow:visible!important; transform:none!important; }
+ .main-view .panel-wrapper[style*="width: 0%"] { display:none!important; }
+ .main-view .panel-wrapper.left { height:360px!important; min-height:300px; overflow:hidden!important; border-right:0!important; border-bottom:1px solid #ddd; }
+ .main-view .panel-wrapper.right { height:auto!important; min-height:620px; }
+ .main-view .panel-wrapper.right>div { min-height:620px; }
+ .main-view .view-switcher { max-width:100%; }
+ .main-view .switch-btn { min-height:44px; }
+ .main-view .step-name { font-size:12px; }
+ .main-view .status-indicator { font-size:12px; }
+ .main-view .graph-container { height:100%!important; }
+ .main-view .system-dashboard,.main-view .console-output { max-width:100%; }
+ .home-container .navbar { height:auto!important; min-height:64px; padding:16px 20px!important; flex-wrap:wrap; gap:12px; }
+ .home-container .nav-links { gap:16px!important; flex-wrap:wrap; }
+ .home-container .nav-links a { color:inherit; font-size:13px; }
+ .home-container .main-content { padding:32px 20px!important; max-width:100%; }
+ .home-container .hero-left { padding-right:0!important; min-width:0; }
+ .home-container .main-title { font-size:clamp(40px,8vw,64px)!important; letter-spacing:-.04em!important; line-height:1.06!important; }
+ .home-container .hero-desc { text-align:left!important; }
+ .home-container .hero-section,.home-container .dashboard-section { gap:24px!important; }
+ .home-container .left-panel,.home-container .right-panel { width:100%; min-width:0; }
+ .home-container .steps-container { padding:20px!important; }
+ .home-container .metrics-row { gap:12px!important; }
+ .home-container .metric-card { min-width:0!important; flex:1; padding:16px!important; }
+ .home-container .console-box { min-width:0; width:100%; }
+ .home-container .code-input { width:100%!important; }
+}
+@media(max-width:480px) {
+ .main-view .app-header { gap:10px; padding:14px 16px!important; }
+ .main-view .header-right { margin-left:0; }
+ .main-view .panel-wrapper.left { height:300px!important; }
+ .main-view .panel-wrapper.right { min-height:560px; }
+ .main-view .status-indicator { margin-left:auto; }
+}
+/* Reports and interviews have a second, nested split layout. */
+@media(max-width:1000px) {
+ .main-view .report-panel,.main-view .interaction-panel { height:auto!important; overflow:visible!important; }
+ .main-view .main-split-layout { flex-direction:column!important; overflow:visible!important; flex:none!important; }
+ .main-view .main-split-layout>.left-panel.report-style { width:100%!important; min-width:0!important; height:auto!important; min-height:300px; overflow:visible!important; padding:24px!important; border-right:0; border-bottom:1px solid #ddd; }
+ .main-view .main-split-layout>.right-panel { width:100%!important; min-width:0!important; flex:none!important; min-height:500px; overflow:visible!important; }
+ .main-view .action-bar,.main-view .action-bar-tabs { flex-wrap:wrap; gap:10px; }
+ .main-view .chat-container { min-height:500px; }
+ .main-view .chat-input-area { position:static!important; }
+ .main-view .report-content-wrapper { min-width:0; }
+ .main-view .report-header-block .main-title { font-size:clamp(30px,5vw,46px); overflow-wrap:anywhere; }
+ .main-view .agents-grid { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+}
+
+/* Consistent form and action alignment in the preserved evaluation journey. */
+.journey .split>*{min-width:0}
+.journey .actions{align-items:stretch;gap:12px;flex-wrap:wrap}
+.journey #journey-main .actions>button{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+.journey .voice-language select{min-height:48px}
+.journey .voice-row{align-items:center}
+.journey .voice-row small{margin:0;line-height:1.5}
+.journey .panel-controls{align-items:end}
+.journey .add-role-panel input,.journey .add-role-panel textarea{width:100%}
+.journey .result-actions{align-items:stretch}
+.journey .result-actions>button{min-height:48px}
+@media(min-width:1441px){.journey header{padding-inline:max(4vw,calc((100vw - 1440px)/2 + 4vw))}}
+@media(max-width:700px){.journey .actions>button{min-width:0}.journey .result-actions>*{max-width:100%}}
+.journey .split>div:last-child>label:first-child{margin-top:0}
+.journey .page-overview .split>div:last-child>.tile:first-child{margin-top:0}
+.journey #journey-main label input:not([type=checkbox]),.journey #journey-main label textarea,.journey #journey-main label select{font-weight:400}
+.journey header nav[aria-label="Experiment progress"]>span>span{padding:0;background:transparent;border-radius:0}
+@media(max-width:700px){
+ .journey header nav[aria-label="Experiment progress"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;font-size:10px}
+ .journey header nav[aria-label="Experiment progress"]>span{padding:8px 4px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+}

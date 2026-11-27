@@ -1,0 +1,40 @@
+[
+  {
+    "engine": "tinytroupe",
+    "package": "tinytroupe",
+    "version": "0.8.1",
+    "commit": "7ce8be378a37ee73f9745d6781452712318afa04",
+    "python": "/Users/BlessedOne/MiroFish-Design-Dev/engines/tinytroupe/.venv/bin/python",
+    "integration": "connected_ad_lab",
+    "guide": "AD-LAB.md"
+  },
+  {
+    "engine": "concordia",
+    "package": "gdm-concordia",
+    "version": "2.4.0",
+    "commit": "d7da4499dd323fc51fce10b38105b3d17fb3651c",
+    "python": "/Users/BlessedOne/MiroFish-Design-Dev/engines/concordia/.venv/bin/python",
+    "integration": "connected_idea_lab",
+    "guide": "ALL-LABS.md"
+  },
+  {
+    "engine": "agentsociety",
+    "package": "agentsociety2",
+    "version": "2.12.0",
+    "commit": "e7186aad430e4c392b6d1c252120bffea8d9c900",
+    "python": "/Users/BlessedOne/MiroFish-Design-Dev/engines/agentsociety/.venv/bin/python",
+    "integration": "connected_expansion_lab",
+    "guide": "ALL-LABS.md"
+  },
+  {
+    "engine": "mirofish",
+    "package": "camel-oasis",
+    "version": "0.2.5",
+    "camel_ai": "0.2.78",
+    "mcp": "1.30.0",
+    "python": "/Users/BlessedOne/MiroFish-Design-Dev/engines/mirofish/.venv/bin/python",
+    "integration": "connected_market_lab",
+    "source": "Existing backend/scripts/run_parallel_simulation.py; original file preserved",
+    "guide": "ALL-LABS.md"
+  }
+]

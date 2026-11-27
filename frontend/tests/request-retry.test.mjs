@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {requestWithRetry} from '../src/utils/requestRetry.js';
+const failure=(method,status)=>Object.assign(Error('Request failed'),{config:{method},...(status?{response:{status}}:{})});
+test('never repeats a timed-out mutation or uncertain operation',async()=>{for(const method of ['post','put','patch','delete',undefined]){let calls=0;await assert.rejects(requestWithRetry(async()=>{calls++;throw failure(method)},3,0));assert.equal(calls,1)}});
+test('retries a transient read failure then returns the result',async()=>{let calls=0;const value=await requestWithRetry(async()=>{if(++calls<3)throw failure('get',503);return 'ready'},3,0);assert.equal(value,'ready');assert.equal(calls,3)});
+test('validation errors and cancellations do not retry',async()=>{for(const error of [failure('get',400),failure('get',404),Object.assign(failure('get'),{code:'ERR_CANCELED'}),Object.assign(failure('get'),{name:'AbortError'})]){let calls=0;await assert.rejects(requestWithRetry(async()=>{calls++;throw error},3,0));assert.equal(calls,1)}});
+test('zero retry budget still performs exactly one request',async()=>{let calls=0;assert.equal(await requestWithRetry(async()=>{calls++;return 'ready'},0,0),'ready');assert.equal(calls,1)});
