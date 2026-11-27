@@ -1093,6 +1093,18 @@ class ReportAgent:
         if tool_calls:
             return tool_calls
 
+        # Format 1b: fenced code block ```json {"name": ..., "parameters": ...} ``` — small local models often emit
+        # tool calls this way; previously they were not executed and leaked into report text (27 Nov 2026).
+        for match in re.finditer(r'```(?:json)?\s*(\{.*?\})\s*```', response, re.DOTALL):
+            try:
+                call_data = json.loads(match.group(1))
+                if isinstance(call_data, dict) and self._is_valid_tool_call(call_data):
+                    tool_calls.append(call_data)
+            except json.JSONDecodeError:
+                pass
+        if tool_calls:
+            return tool_calls
+
         # Format 2: Fallback - LLM directly outputs raw JSON (not wrapped in <tool_call> tags)
         # Only try if format 1 didn't match to avoid mismatching JSON in body text
         stripped = response.strip()
@@ -1117,6 +1129,25 @@ class ReportAgent:
                 pass
 
         return tool_calls
+
+    def _strip_tool_markup(self, text: str) -> str:
+        """Remove tool-call markup from section text so readers never see unexecuted tool requests."""
+        if not text:
+            return text
+        def is_call(blob):
+            try:
+                data = json.loads(blob)
+            except (json.JSONDecodeError, TypeError):
+                return False
+            return isinstance(data, dict) and (data.get("name") or data.get("tool")) in self.VALID_TOOL_NAMES
+        cleaned = re.sub(r'<tool_call>.*?</tool_call>', '', text, flags=re.DOTALL)
+        cleaned = re.sub(r'```(?:json)?\s*(\{.*?\})\s*```', lambda m: '' if is_call(m.group(1)) else m.group(0), cleaned, flags=re.DOTALL)
+        cleaned = '\n'.join(line for line in cleaned.splitlines() if not (line.strip().startswith('{') and is_call(line.strip())))
+        cleaned = re.sub(r'\n{3,}', '\n\n', cleaned).strip()
+        removed = len(text) - len(cleaned)
+        if removed:
+            logger.warning(f"Removed {removed} characters of unexecuted tool-call markup from section content")
+        return cleaned or "(This section contained only tool requests and no findings; regenerate the report.)"
 
     def _is_valid_tool_call(self, data: dict) -> bool:
         """Validate if the parsed JSON is a valid tool call"""
@@ -1400,6 +1431,7 @@ class ReportAgent:
                 final_answer = response.split("Final Answer:")[-1].strip()
                 logger.info(f"Section {section.title} generation completed (tool calls: {tool_calls_count}times)")
 
+                final_answer = self._strip_tool_markup(final_answer)
                 if self.report_logger:
                     self.report_logger.log_section_content(
                         section_title=section.title,
@@ -1498,6 +1530,7 @@ class ReportAgent:
             logger.info(f"Section {section.title} did not detectto 'Final Answer:' prefix, directlyadoptLLM outputas finalcontent（Tool call: {tool_calls_count}times)")
             final_answer = response.strip()
 
+            final_answer = self._strip_tool_markup(final_answer)
             if self.report_logger:
                 self.report_logger.log_section_content(
                     section_title=section.title,
@@ -1527,6 +1560,7 @@ class ReportAgent:
             final_answer = response
         
         # Log sectioncontentgeneratecompletion log
+        final_answer = self._strip_tool_markup(final_answer)
         if self.report_logger:
             self.report_logger.log_section_content(
                 section_title=section.title,

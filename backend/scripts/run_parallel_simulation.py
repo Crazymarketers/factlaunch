@@ -103,6 +103,18 @@ else:
         print(f"Loaded environment configuration: {_backend_env}")
 
 
+
+def _clock_start_minutes(config):
+    """Simulated clock start. Previously every run started at 00:00, so short runs fell in hours when no agent is
+    active and produced no simulation at all (observed 27 Nov 2026). Use time_config.start_hour if set, else the
+    earliest hour any agent is active (default 8)."""
+    tc = (config or {}).get("time_config", {}) or {}
+    start = tc.get("start_hour")
+    if not isinstance(start, int) or not 0 <= start <= 23:
+        hours = [h for cfg in (config or {}).get("agent_configs", []) for h in (cfg.get("active_hours") or []) if isinstance(h, int)]
+        start = min(hours) if hours else 8
+    return start * 60
+
 class MaxTokensWarningFilter(logging.Filter):
     """Filter out camel-ai max_tokens warnings (we intentionally don't set max_tokens to let the model decide)"""
 
@@ -1205,6 +1217,9 @@ async def run_twitter_simulation(
         if initial_actions:
             await result.env.step(initial_actions)
             log_info(f"Published {len(initial_actions)} initial posts")
+            # Initial posts are logged explicitly above; advance the DB cursor past them so round 1 does not
+            # fetch and log the same rows again (previously doubled initial actions, 27 Nov 2026).
+            _, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
     
     # Log round 0 end
     if action_logger:
@@ -1232,7 +1247,7 @@ async def run_twitter_simulation(
                 main_logger.info(f"Received exit signal，at round {round_num + 1} stop simulation")
             break
         
-        simulated_minutes = round_num * minutes_per_round
+        simulated_minutes = _clock_start_minutes(config) + round_num * minutes_per_round
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
         
@@ -1404,6 +1419,9 @@ async def run_reddit_simulation(
         if initial_actions:
             await result.env.step(initial_actions)
             log_info(f"Published {len(initial_actions)} initial posts")
+            # Initial posts are logged explicitly above; advance the DB cursor past them so round 1 does not
+            # fetch and log the same rows again (previously doubled initial actions, 27 Nov 2026).
+            _, last_rowid = fetch_new_actions_from_db(db_path, last_rowid, agent_names)
     
     # Log round 0 end
     if action_logger:
@@ -1431,7 +1449,7 @@ async def run_reddit_simulation(
                 main_logger.info(f"Received exit signal，at round {round_num + 1} stop simulation")
             break
         
-        simulated_minutes = round_num * minutes_per_round
+        simulated_minutes = _clock_start_minutes(config) + round_num * minutes_per_round
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
         

@@ -32,6 +32,11 @@ _cleanup_registered = False
 IS_WINDOWS = sys.platform == 'win32'
 
 
+
+import threading as _threading
+_RUN_STATE_WRITE_LOCK = _threading.Lock()
+_UNREADABLE_RUN_STATES = set()
+
 class RunnerStatus(str, Enum):
     """Runner status"""
     IDLE = "idle"
@@ -291,8 +296,12 @@ class SimulationRunner:
             
             return state
         except Exception as e:
-            logger.error(f"Failed to load run state: {str(e)}")
-            return None
+            # Unreadable file (e.g. written by an older non-atomic version): use the in-memory state if any and
+            # report once per file instead of on every poll.
+            if state_file not in _UNREADABLE_RUN_STATES:
+                _UNREADABLE_RUN_STATES.add(state_file)
+                logger.error(f"Failed to load run state {state_file}: {str(e)}")
+            return cls._run_states.get(simulation_id)
     
     @classmethod
     def _save_run_state(cls, state: SimulationRunState):
@@ -302,10 +311,15 @@ class SimulationRunner:
         state_file = os.path.join(sim_dir, "run_state.json")
         
         data = state.to_detail_dict()
-        
-        with open(state_file, 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        
+
+        # Atomic write under a lock: in-place truncate+write let concurrent saves interleave and produced
+        # unreadable run_state.json files (observed in dev data, 27 Nov 2026).
+        with _RUN_STATE_WRITE_LOCK:
+            tmp_file = state_file + '.tmp'
+            with open(tmp_file, 'w', encoding='utf-8') as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_file, state_file)
+
         cls._run_states[state.simulation_id] = state
     
     @classmethod

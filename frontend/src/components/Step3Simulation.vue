@@ -91,7 +91,16 @@
       </div>
 
       <div class="action-controls">
-        <button 
+        <!-- Cancel a running simulation (handler existed upstream but had no control). -->
+        <button
+          v-if="phase === 1"
+          class="action-btn stop"
+          :disabled="isStopping"
+          @click="handleStopSimulation"
+        >
+          {{ isStopping ? 'Stopping…' : 'Stop simulation' }}
+        </button>
+        <button
           class="action-btn primary"
           :disabled="phase !== 2 || isGeneratingReport"
           @click="handleNextStep"
@@ -869,6 +878,24 @@ onUnmounted(() => {
 }
 
 /* Action Button */
+.action-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.action-btn.stop {
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+}
+
+.action-btn.stop:hover:not(:disabled) {
+  background: #1a1a1a;
+  color: #fff;
+}
+
 .action-btn {
   display: inline-flex;
   align-items: center;

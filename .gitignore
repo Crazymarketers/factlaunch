@@ -59,3 +59,14 @@ backend/uploads/
 # Docker 数据
 data/backend/venv311/
 backend/venv311/
+
+# Isolated simulation engine checkouts and runtime outputs
+engines/vendor/
+engines/**/logs/
+engines/**/outputs/
+
+# Local testing diagnostics
+backend/logs/diagnostics/
+
+# isolated classic dev backend runtime
+backend/.venv-classic-dev/

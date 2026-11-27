@@ -80,7 +80,32 @@ def create_app(config_class=Config):
     app.register_blueprint(simulation_bp, url_prefix='/api/simulation')
     app.register_blueprint(report_bp, url_prefix='/api/report')
 
+    from .api.validation import bp as validation_bp
+    app.register_blueprint(validation_bp, url_prefix="/api/validation")
+
     # Health check
+    # Error hygiene: many endpoints return {"error", "traceback"} on failure. Log tracebacks server-side and strip
+    # them from responses (they exposed internal paths to the browser and were never logged). Opt back in with
+    # MIROFISH_EXPOSE_TRACEBACKS=1 for local debugging.
+    import os as _os
+    _expose = _os.environ.get('MIROFISH_EXPOSE_TRACEBACKS') == '1'
+
+    @app.after_request
+    def _scrub_tracebacks(response):
+        try:
+            if response.status_code >= 400 and response.is_json:
+                payload = response.get_json(silent=True)
+                if isinstance(payload, dict) and payload.get('traceback'):
+                    from flask import request as _req
+                    app.logger.error('Request failed: %s %s -> %s: %s\n%s', _req.method, _req.path, response.status_code,
+                                     payload.get('error'), payload['traceback'])
+                    if not _expose:
+                        payload.pop('traceback', None)
+                        response.set_data(__import__('json').dumps(payload, ensure_ascii=False))
+        except Exception:  # never let error hygiene break a response
+            pass
+        return response
+
     @app.route('/health')
     def health():
         return {'status': 'ok', 'service': 'MiroFish-Offline Backend'}

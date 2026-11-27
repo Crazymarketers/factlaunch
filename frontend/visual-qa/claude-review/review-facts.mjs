@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const BRIEF = 'I run a bookkeeping app for market traders in Lagos, Nigeria. It replaces paper ledgers and costs NGN 5,000 per month. I want to know which offer traders would actually pay for.';
+const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+await p.goto('http://localhost:3001/labs/idea?fresh=' + Date.now(), { waitUntil: 'networkidle' });
+await p.fill('#lab-brief', BRIEF);
+await p.getByRole('button', { name: /build my brief/i }).click();
+await p.waitForResponse(r => r.url().includes('/labs/discovery'), { timeout: 180000 }); await p.waitForTimeout(1200);
+await p.getByRole('button', { name: /review brief/i }).click(); await p.waitForTimeout(800);
+const text = await p.evaluate(() => document.querySelector('main')?.innerText || document.body.innerText);
+console.log(text.slice(0, 1800));
+await p.screenshot({ path: 'visual-qa/claude-review/review-facts-1440.png', fullPage: true });
+await b.close();

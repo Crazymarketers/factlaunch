@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 # Load .env file from project root
 # Path: MiroFish/.env (relative to backend/app/config.py)
 project_root_env = os.path.join(os.path.dirname(__file__), '../../.env')
+# Isolated development backends (e.g. the classic dev backend on :5021) point MIROFISH_ENV_FILE at a
+# dev-only file so production database/model settings in the shared .env can never be loaded.
+project_root_env = os.environ.get('MIROFISH_ENV_FILE') or project_root_env
 
 if os.path.exists(project_root_env):
     load_dotenv(project_root_env, override=True)
@@ -42,9 +45,9 @@ class Config:
     EMBEDDING_BASE_URL = os.environ.get('EMBEDDING_BASE_URL', 'http://localhost:11434')
 
     # File upload configuration
-    MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
+    MAX_CONTENT_LENGTH = 200 * 1024 * 1024  # 200MB
     UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '../uploads')
-    ALLOWED_EXTENSIONS = {'pdf', 'md', 'txt', 'markdown'}
+    ALLOWED_EXTENSIONS = {'pdf', 'md', 'txt', 'markdown', 'png', 'jpg', 'jpeg', 'webp', 'mp4', 'mov', 'webm'}
 
     # Text processing configuration
     DEFAULT_CHUNK_SIZE = 500  # Default chunk size

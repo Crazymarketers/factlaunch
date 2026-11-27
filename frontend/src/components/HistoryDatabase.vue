@@ -211,8 +211,13 @@ let expandDebounceTimer = null  // Debounce timer
 let pendingState = null  // Records the target state to be executed
 
 // Card layout configuration - adjusted to wider aspect ratio
-const CARDS_PER_ROW = 4
-const CARD_WIDTH = 280
+// Responsive layout: card width matches the CSS breakpoints below; cards per row fit the viewport
+// (previously a fixed 4 × 280px grid overflowed phones horizontally).
+const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1440)
+const CARD_WIDTH_FOR = (w) => (w <= 768 ? 200 : w <= 1200 ? 240 : 280)
+const cardWidth = computed(() => CARD_WIDTH_FOR(viewportWidth.value))
+const cardsPerRow = computed(() => Math.max(1, Math.min(4, Math.floor((viewportWidth.value - 40 + 24) / (cardWidth.value + 24)))))
+const onViewportResize = () => { viewportWidth.value = window.innerWidth }
 const CARD_HEIGHT = 280
 const CARD_GAP = 24
 
@@ -229,7 +234,7 @@ const containerStyle = computed(() => {
     return { minHeight: '280px' }
   }
 
-  const rows = Math.ceil(total / CARDS_PER_ROW)
+  const rows = Math.ceil(total / cardsPerRow.value)
   // Calculate actual required height: rows * card height + (rows-1) * gap + small bottom spacing
   const expandedHeight = rows * CARD_HEIGHT + (rows - 1) * CARD_GAP + 10
 
@@ -244,18 +249,18 @@ const getCardStyle = (index) => {
     // Expanded state: grid layout
     const transition = 'transform 700ms cubic-bezier(0.23, 1, 0.32, 1), opacity 700ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease, border-color 0.3s ease'
 
-    const col = index % CARDS_PER_ROW
-    const row = Math.floor(index / CARDS_PER_ROW)
+    const col = index % cardsPerRow.value
+    const row = Math.floor(index / cardsPerRow.value)
 
     // Calculate card count for current row, ensure each row is centered
-    const currentRowStart = row * CARDS_PER_ROW
-    const currentRowCards = Math.min(CARDS_PER_ROW, total - currentRowStart)
+    const currentRowStart = row * cardsPerRow.value
+    const currentRowCards = Math.min(cardsPerRow.value, total - currentRowStart)
 
-    const rowWidth = currentRowCards * CARD_WIDTH + (currentRowCards - 1) * CARD_GAP
+    const rowWidth = currentRowCards * cardWidth.value + (currentRowCards - 1) * CARD_GAP
 
-    const startX = -(rowWidth / 2) + (CARD_WIDTH / 2)
-    const colInRow = index % CARDS_PER_ROW
-    const x = startX + colInRow * (CARD_WIDTH + CARD_GAP)
+    const startX = -(rowWidth / 2) + (cardWidth.value / 2)
+    const colInRow = index % cardsPerRow.value
+    const x = startX + colInRow * (cardWidth.value + CARD_GAP)
 
     // Expand downward, increase spacing from title
     const y = 20 + row * (CARD_HEIGHT + CARD_GAP)
@@ -539,6 +544,7 @@ watch(() => route.path, (newPath) => {
 })
 
 onMounted(async () => {
+  window.addEventListener('resize', onViewportResize)
   // Ensure DOM rendering is complete before loading data
   await nextTick()
   await loadHistory()
@@ -555,6 +561,7 @@ onActivated(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('resize', onViewportResize)
   // Clean up Intersection Observer
   if (observer) {
     observer.disconnect()
@@ -577,6 +584,7 @@ onUnmounted(() => {
   margin-top: 40px;
   padding: 35px 0 40px;
   overflow: visible;
+  overflow-x: clip; /* the decorative fan must not create horizontal page scroll on phones */
 }
 
 /* Simplified display when no projects */

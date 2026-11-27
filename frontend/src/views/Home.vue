@@ -4,6 +4,7 @@
     <nav class="navbar" :style="s.navbar">
       <div class="nav-brand" :style="s.navBrand">MIROFISH OFFLINE</div>
       <div class="nav-links" :style="s.navLinks">
+        <router-link to="/validation">Market Validation</router-link>
         <a href="https://github.com/nikmcfly/MiroFish-Offline" target="_blank" class="github-link" :style="s.githubLink">
           Visit our Github <span>↗</span>
         </a>
@@ -90,7 +91,7 @@
             <div :style="s.consoleSection">
               <div class="console-header" :style="s.consoleHeader">
                 <span>01 / Reality Seeds</span>
-                <span>Supported: PDF, MD, TXT</span>
+                <span>Supported: PDF, MD, TXT, PNG, JPG, JPEG, WEBP, MP4, MOV, WEBM</span>
               </div>
               <div
                 :style="s.uploadZone"
@@ -99,7 +100,7 @@
                 @drop.prevent="handleDrop"
                 @click="triggerFileInput"
               >
-                <input ref="fileInput" type="file" multiple accept=".pdf,.md,.txt" @change="handleFileSelect" style="display: none" :disabled="loading" />
+                <input ref="fileInput" type="file" aria-label="Upload seed documents or media" multiple accept=".pdf,.md,.txt,.png,.jpg,.jpeg,.webp,.mp4,.mov,.webm" @change="handleFileSelect" style="display: none" :disabled="loading" />
                 <div v-if="files.length === 0" :style="s.uploadPlaceholder">
                   <div :style="s.uploadIcon">↑</div>
                   <div :style="s.uploadTitle">Drag & drop files here</div>
@@ -122,7 +123,7 @@
                 <span>>_ 02 / Simulation Prompt</span>
               </div>
               <div :style="s.inputWrapper">
-                <textarea v-model="formData.simulationRequirement" :style="s.codeInput" placeholder="// Describe your simulation or prediction goal in natural language" rows="6" :disabled="loading"></textarea>
+                <textarea v-model="formData.simulationRequirement" aria-label="Simulation prompt: describe your simulation or prediction goal" :style="s.codeInput" placeholder="// Describe your simulation or prediction goal in natural language" rows="6" :disabled="loading"></textarea>
                 <div :style="s.modelBadge">Engine: Ollama + Neo4j (local)</div>
               </div>
             </div>
@@ -146,6 +147,7 @@
 <script setup>
 import { ref, computed, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import { setPendingUpload, getPendingUpload } from '../store/pendingUpload.js'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
 
 const mono = 'JetBrains Mono, monospace'
@@ -227,8 +229,9 @@ const steps = [
 
 const router = useRouter()
 
-const formData = ref({ simulationRequirement: '' })
-const files = ref([])
+const pendingUpload=getPendingUpload()
+const formData = ref({ simulationRequirement: pendingUpload.isPending?pendingUpload.simulationRequirement:'' })
+const files = ref(pendingUpload.isPending?[...pendingUpload.files]:[])
 const loading = ref(false)
 const error = ref('')
 const isDragOver = ref(false)
@@ -245,7 +248,7 @@ const handleDragLeave = (e) => { isDragOver.value = false }
 const handleDrop = (e) => { isDragOver.value = false; addFiles(Array.from(e.dataTransfer.files)) }
 
 const addFiles = (newFiles) => {
-  const allowed = ['.pdf', '.md', '.txt']
+  const allowed = ['.pdf', '.md', '.txt', '.png', '.jpg', '.jpeg', '.webp', '.mp4', '.mov', '.webm']
   const valid = newFiles.filter(f => allowed.some(ext => f.name.toLowerCase().endsWith(ext)))
   files.value = [...files.value, ...valid]
 }
@@ -256,10 +259,8 @@ const scrollToBottom = () => { window.scrollTo({ top: document.body.scrollHeight
 
 const startSimulation = () => {
   if (!canSubmit.value || loading.value) return
-  import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
-    setPendingUpload(files.value, formData.value.simulationRequirement)
-    router.push({ name: 'Process', params: { projectId: 'new' } })
-  })
+  setPendingUpload(files.value, formData.value.simulationRequirement)
+  router.push({ name: 'Process', params: { projectId: 'new' } })
 }
 </script>
 

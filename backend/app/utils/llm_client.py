@@ -102,19 +102,23 @@ class LLMClient:
         Returns:
             Parsed JSON object
         """
-        response = self.chat(
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            response_format={"type": "json_object"}
-        )
-        # Clean markdown code block markers
-        cleaned_response = response.strip()
-        cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.IGNORECASE)
-        cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response)
-        cleaned_response = cleaned_response.strip()
-
-        try:
-            return json.loads(cleaned_response)
-        except json.JSONDecodeError:
-            raise ValueError(f"Invalid JSON format from LLM: {cleaned_response}")
+        # Small local models intermittently return malformed JSON; retry once at a lower temperature
+        # before failing (observed on ontology generation, 27 Nov 2026).
+        cleaned_response = ''
+        for attempt in range(2):
+            response = self.chat(
+                messages=messages,
+                temperature=max(0.0, temperature - 0.2 * attempt),
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"}
+            )
+            # Clean markdown code block markers
+            cleaned_response = response.strip()
+            cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.IGNORECASE)
+            cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response)
+            cleaned_response = cleaned_response.strip()
+            try:
+                return json.loads(cleaned_response)
+            except json.JSONDecodeError:
+                continue
+        raise ValueError(f"Invalid JSON format from LLM after 2 attempts: {cleaned_response[:500]}")

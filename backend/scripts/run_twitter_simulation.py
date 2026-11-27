@@ -50,6 +50,18 @@ else:
 import re
 
 
+
+def _clock_start_minutes(config):
+    """Simulated clock start. Previously every run started at 00:00, so short runs fell in hours when no agent is
+    active and produced no simulation at all (observed 27 Nov 2026). Use time_config.start_hour if set, else the
+    earliest hour any agent is active (default 8)."""
+    tc = (config or {}).get("time_config", {}) or {}
+    start = tc.get("start_hour")
+    if not isinstance(start, int) or not 0 <= start <= 23:
+        hours = [h for cfg in (config or {}).get("agent_configs", []) for h in (cfg.get("active_hours") or []) if isinstance(h, int)]
+        start = min(hours) if hours else 8
+    return start * 60
+
 class UnicodeFormatter(logging.Formatter):
     """Custom formatter to convert Unicode escape sequences to readable characters"""
     
@@ -632,7 +644,7 @@ class TwitterSimulationRunner:
         
         for round_num in range(total_rounds):
             # Calculate current simulation time
-            simulated_minutes = round_num * minutes_per_round
+            simulated_minutes = _clock_start_minutes(self.config) + round_num * minutes_per_round
             simulated_hour = (simulated_minutes // 60) % 24
             simulated_day = simulated_minutes // (60 * 24) + 1
             

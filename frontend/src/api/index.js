@@ -2,7 +2,9 @@ import axios from 'axios'
 
 // Create axios instance
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
+  // Relative by default so the Vite proxy decides the backend. In development that is the isolated
+  // classic dev backend (:5021), never the shared production API on :5001.
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 300000, // 5 minute timeout (ontology generation may require longer time)
   headers: {
     'Content-Type': 'application/json'
@@ -34,6 +36,8 @@ service.interceptors.response.use(
     return res
   },
   error => {
+    const detail=error.response?.data?.error||error.response?.data?.message
+    if(typeof detail==='string'&&detail.trim())error.message=detail
     console.error('Response error:', error)
 
     // Handle timeout
@@ -50,18 +54,7 @@ service.interceptors.response.use(
   }
 )
 
-// Request function with retry
-export const requestWithRetry = async (requestFn, maxRetries = 3, delay = 1000) => {
-  for (let i = 0; i < maxRetries; i++) {
-    try {
-      return await requestFn()
-    } catch (error) {
-      if (i === maxRetries - 1) throw error
-
-      console.warn(`Request failed, retrying (${i + 1}/${maxRetries})...`)
-      await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)))
-    }
-  }
-}
+// Mutation retries can repeat server-side work after a lost response.
+export { requestWithRetry } from '../utils/requestRetry.js'
 
 export default service

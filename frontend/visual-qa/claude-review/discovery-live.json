@@ -1,0 +1,40 @@
+{
+ "report": {
+  "latency_ms": 26690,
+  "http": 200,
+  "response_keys": [
+   "fields",
+   "mode"
+  ],
+  "questions_shown": [],
+  "populated_fields": [],
+  "checks": {
+   "market_preserved": true,
+   "price_preserved": true,
+   "at_most_two_questions": true
+  }
+ },
+ "raw": [
+  {
+   "status": 200,
+   "body": {
+    "fields": {
+     "product": "bookkeeping app for market traders in Lagos, Nigeria",
+     "problem": "replacing paper ledgers",
+     "audience": "market traders in Lagos, Nigeria",
+     "market": "Lagos, Nigeria",
+     "revenue": "NGN 5,000 monthly",
+     "pricing": "NGN 5,000 monthly",
+     "alternatives": "paper ledgers",
+     "goal": "know which offer traders would actually pay for"
+    },
+    "mode": "model"
+   },
+   "req": {
+    "lab": "idea",
+    "brief": "I run a bookkeeping app for market traders in Lagos, Nigeria. It replaces paper ledgers and costs NGN 5,000 per month. I want to know which offer traders would actually pay for.",
+    "known": {}
+   }
+  }
+ ]
+}
