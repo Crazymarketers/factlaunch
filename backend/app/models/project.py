@@ -112,7 +112,8 @@ class ProjectManager:
     @classmethod
     def _get_project_dir(cls, project_id: str) -> str:
         """Get project directory path"""
-        return os.path.join(cls.PROJECTS_DIR, project_id)
+        from ..security import require_safe_id, safe_join
+        return safe_join(cls.PROJECTS_DIR, require_safe_id(project_id, 'project_id'))
 
     @classmethod
     def _get_project_meta_path(cls, project_id: str) -> str:

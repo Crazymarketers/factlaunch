@@ -9,6 +9,7 @@ from flask import request, jsonify, send_file, current_app
 
 from . import simulation_bp
 from ..config import Config
+from ..security import require_safe_id, safe_join
 from ..services.entity_reader import EntityReader
 from ..services.oasis_profile_generator import OasisProfileGenerator
 from ..services.simulation_manager import SimulationManager, SimulationStatus
@@ -246,7 +247,7 @@ def _check_simulation_prepared(simulation_id: str) -> tuple:
     import os
     from ..config import Config
     
-    simulation_dir = os.path.join(Config.OASIS_SIMULATION_DATA_DIR, simulation_id)
+    simulation_dir = safe_join(Config.OASIS_SIMULATION_DATA_DIR, require_safe_id(simulation_id, "simulation_id"))
     
     # Check if directory exists
     if not os.path.exists(simulation_dir):
@@ -1053,7 +1054,7 @@ def get_simulation_profiles_realtime(simulation_id: str):
         platform = request.args.get('platform', 'reddit')
         
         # Get simulation directory
-        sim_dir = os.path.join(Config.OASIS_SIMULATION_DATA_DIR, simulation_id)
+        sim_dir = safe_join(Config.OASIS_SIMULATION_DATA_DIR, require_safe_id(simulation_id, "simulation_id"))
         
         if not os.path.exists(sim_dir):
             return jsonify({
@@ -1156,7 +1157,7 @@ def get_simulation_config_realtime(simulation_id: str):
     
     try:
         # Get simulation directory
-        sim_dir = os.path.join(Config.OASIS_SIMULATION_DATA_DIR, simulation_id)
+        sim_dir = safe_join(Config.OASIS_SIMULATION_DATA_DIR, require_safe_id(simulation_id, "simulation_id"))
         
         if not os.path.exists(sim_dir):
             return jsonify({

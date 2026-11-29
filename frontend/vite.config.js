@@ -14,7 +14,15 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     port: 3000,
+    // Local machine only. Docker sets VITE_HOST=0.0.0.0 inside the container (the host port is bound to 127.0.0.1).
+    host: process.env.VITE_HOST || '127.0.0.1',
     open: true,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), geolocation=()'
+    },
     proxy: {
       '/api/validation': {
         target: 'http://127.0.0.1:5003',

@@ -1951,7 +1951,8 @@ class ReportManager:
     @classmethod
     def _get_report_folder(cls, report_id: str) -> str:
         """getreportfolderpath"""
-        return os.path.join(cls.REPORTS_DIR, report_id)
+        from ..security import require_safe_id, safe_join
+        return safe_join(cls.REPORTS_DIR, require_safe_id(report_id, 'report_id'))
     
     @classmethod
     def _ensure_report_folder(cls, report_id: str) -> str:

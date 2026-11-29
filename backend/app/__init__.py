@@ -10,7 +10,6 @@ import warnings
 warnings.filterwarnings("ignore", message=".*resource_tracker.*")
 
 from flask import Flask, request
-from flask_cors import CORS
 
 from .config import Config
 from .utils.logger import setup_logger, get_logger
@@ -39,8 +38,9 @@ def create_app(config_class=Config):
         logger.info("MiroFish-Offline Backend starting...")
         logger.info("=" * 50)
 
-    # Enable CORS
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # Security: local-only CORS, ID validation, optional token, rate limit, headers
+    from .security import init_security
+    init_security(app)
 
     # --- Initialize Neo4jStorage singleton (DI via app.extensions) ---
     from .storage import Neo4jStorage

@@ -24,8 +24,10 @@ class Config:
     """Flask configuration class"""
 
     # Flask configuration
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'mirofish-secret-key')
-    DEBUG = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
+    # A random key per run unless one is configured; never a fixed default.
+    SECRET_KEY = os.environ.get('SECRET_KEY') or __import__('secrets').token_hex(32)
+    # Debug mode exposes an interactive debugger: off unless explicitly enabled.
+    DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
 
     # JSON configuration - disable ASCII escaping to display Chinese directly (not as \uXXXX)
     JSON_AS_ASCII = False

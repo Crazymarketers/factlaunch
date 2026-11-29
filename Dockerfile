@@ -26,4 +26,6 @@ COPY . .
 EXPOSE 3000 5001
 
 # 同时启动前后端（开发模式）
+# Listen on all interfaces inside the container only; docker-compose publishes the ports on 127.0.0.1.
+ENV VITE_HOST=0.0.0.0 FLASK_HOST=0.0.0.0 FLASK_DEBUG=False
 CMD ["npm", "run", "dev"]

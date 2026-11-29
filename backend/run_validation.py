@@ -406,7 +406,14 @@ class Handler(adapter.Handler):
             except (BrokenPipeError,ConnectionResetError):return
 
     def do_GET(self):return self.dispatch('GET')
-    def do_POST(self):return self.dispatch('POST')
+    def do_POST(self):
+        if self._foreign_origin():return self.send_json(403,{'error':'Origin not allowed.'})
+        return self.dispatch('POST')
+
+    def _foreign_origin(self):
+        # Browsers send Origin on cross-site requests; only pages on this machine may start or change runs.
+        origin=self.headers.get('Origin')
+        return bool(origin) and not re.fullmatch(r'https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?',origin)
 
     def _do_GET(self):
         path = urlsplit(self.path).path

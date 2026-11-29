@@ -553,6 +553,8 @@ const formatTime = (timestamp) => {
 
 const renderMarkdown = (content) => {
   if (!content) return ''
+  // AI output can contain HTML written on a document's say-so: escape it before adding our own markup.
+  content = String(content).replace(/&/g, '&amp;').replace(/</g, '&lt;')
   
   let processedContent = content.replace(/^##\s+.+\n+/, '')
   let html = processedContent.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="code-block"><code>$2</code></pre>')

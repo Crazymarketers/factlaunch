@@ -1868,6 +1868,8 @@ const truncateText = (text, maxLen) => {
 
 const renderMarkdown = (content) => {
   if (!content) return ''
+  // AI output can contain HTML written on a document's say-so: escape it before adding our own markup.
+  content = String(content).replace(/&/g, '&amp;').replace(/</g, '&lt;')
   
   // Remove leading level-2 headings (## xxx), since section title is already shown in parent
   let processedContent = content.replace(/^##\s+.+\n+/, '')
